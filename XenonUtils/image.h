@@ -10,6 +10,8 @@ struct Image
     std::unique_ptr<uint8_t[]> data{};
     size_t base{};
     uint32_t size{};
+    // Bytes owned by data. The virtual image may extend past the final block.
+    size_t backing_size{};
 
     size_t entry_point{};
     std::set<Section, SectionComparer> sections{};

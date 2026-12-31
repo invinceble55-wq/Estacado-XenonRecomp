@@ -257,6 +257,8 @@ Image Xex2LoadImage(const uint8_t* data, size_t dataSize)
         }
     }
 
+    if (!result) return {};
+    image.backing_size = imageSize;
     image.data = std::move(result);
     image.size = security->imageSize;
 
@@ -289,7 +291,10 @@ Image Xex2LoadImage(const uint8_t* data, size_t dataSize)
             flags |= SectionFlags_Code;
         }
 
-        image.Map(reinterpret_cast<const char*>(section.Name), section.VirtualAddress, 
+        // The fixed-width PE name does not require a trailing NUL.
+        size_t length = 0;
+        while (length < sizeof(section.Name) && section.Name[length]) ++length;
+        image.Map(std::string_view(reinterpret_cast<const char*>(section.Name), length), section.VirtualAddress,
             section.Misc.VirtualSize, flags, image.data.get() + section.VirtualAddress);
     }
 
